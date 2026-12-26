@@ -61,7 +61,7 @@ canvas{animation:twinkle 4s infinite alternate}
 main{max-width:1080px;gap:18px}
 h1{font-size:clamp(42px,6vw,84px);text-shadow:0 2px 14px #150f20}
 .album{display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:14px;margin:32px auto;width:92%}
-.snap{min-width:0;border-radius:2px;padding:7px;background:#fff5df;box-shadow:0 10px 24px #10061880;transform:rotate(var(--tilt));transition:transform .4s,box-shadow .4s;animation:arrive .7s backwards;cursor:zoom-in}
+.snap{min-width:0;border-radius:2px;padding:7px;background:#fff5df;box-shadow:0 10px 24px #10061880;transform:rotate(var(--tilt));transition:transform .4s,box-shadow .4s;animation:arrive .7s backwards, sway var(--pace) ease-in-out infinite alternate;cursor:zoom-in}
 .snap:first-child{grid-area:1/2/3/3;--tilt:-2deg}
 .snap:nth-child(2){--tilt:-7deg}
 .snap:nth-child(3){--tilt:6deg}
@@ -70,6 +70,11 @@ h1{font-size:clamp(42px,6vw,84px);text-shadow:0 2px 14px #150f20}
 .snap img{display:block;width:100%;height:clamp(130px,21svh,218px);object-fit:cover}
 .snap:first-child img{height:100%;position:absolute;inset:0;padding:7px}
 .snap:is(:hover,:focus-visible,.lit){transform:scale(1.09) translateY(-5px);box-shadow:0 0 36px #ffa4adc9;z-index:2}
+@keyframes sway{
+  from{translate:0 0;rotate:0deg}
+  to{translate:var(--side) -9px;rotate:var(--turn)}
+}
+.snap:is(:hover,:focus-visible),body:has(dialog[open],#show.running) .snap{animation-play-state:running,paused}
 @keyframes arrive{from{opacity:0;translate:0 35px}}
 dialog{padding:8px;border:0;background:#fff5df;transform:rotate(-1deg)}
 dialog::backdrop{background:#100819ed}
@@ -208,7 +213,10 @@ const observer = new IntersectionObserver(entries=>{
 ;[4,0,1,2,3].forEach((id,index)=>{
   const card = document.createElement('button')
   card.className = 'snap'
-  card.style.animationDelay = index*.12+'s'
+  card.style.setProperty('--pace', (4.5 + index*.65)+'s')
+  card.style.setProperty('--side', index%2 ? '-4px' : '4px')
+  card.style.setProperty('--turn', index%2 ? '-1.5deg' : '1.5deg')
+  card.style.animationDelay = index*.12+'s, '+(-index*2.4)+'s'
   const image = new Image()
   image.src = 'photos/'+id+'.jpg'
   image.alt = descriptions[index]
