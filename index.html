@@ -27,12 +27,23 @@ article small,footer{color:#923852}
 @keyframes show{from{opacity:0;transform:translateY(14px)}}
 
 .names{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.names i{position:absolute;left:50%;top:50%;color:#ffc3d0ba;font-size:clamp(17px,2vw,29px);white-space:nowrap;animation:orbit 16s linear infinite}
-@keyframes orbit{
-0%,100%{transform:translate(-49vw,-49vh) rotate(-9deg)}
-25%{transform:translate(calc(49vw - 100%),-49vh) rotate(8deg)}
-50%{transform:translate(calc(49vw - 100%),46vh) rotate(-9deg)}
-75%{transform:translate(-49vw,46vh) rotate(8deg)}
+.names i{
+  position:absolute;
+  top:var(--row);
+  left:1.5%;
+  color:#ffc3d0;
+  font-size:clamp(15px,1.7vw,26px);
+  white-space:nowrap;
+  opacity:.58;
+  rotate:-6deg;
+  animation:drift var(--duration) ease-in-out infinite alternate;
+}
+.names i:nth-child(even){left:auto;right:1.5%;rotate:5deg;animation-direction:alternate-reverse}
+.names i:nth-child(3n){color:#ffdaac;rotate:2deg}
+@keyframes drift{
+  from{transform:translate(0,12px);opacity:.42}
+  50%{opacity:.72}
+  to{transform:translate(var(--shift),-14px);opacity:.52}
 }
 .snap{position:relative}
 .memory{position:absolute;inset:auto 7px 7px;padding:30px 9px 12px;background:linear-gradient(transparent,#180917ef 30%);color:#fff6e8;font:italic clamp(14px,1.3vw,20px)/1.3 Georgia;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -118,7 +129,9 @@ names.forEach((name,index)=>{
   const word = document.createElement('i')
   word.textContent = name
   word.style.setProperty('--row', (10 + Math.floor(index/2)*19 + index%2*4)+'%')
-  word.style.animationDelay = -index*1.6+'s'
+  word.style.setProperty('--duration', (9 + index%5*1.5)+'s')
+  word.style.setProperty('--shift', index%2 ? '-2vw' : '2vw')
+  word.style.animationDelay = -index*3.7+'s'
   document.querySelector('.names').append(word)
 })
 const viewer = document.querySelector('dialog')
