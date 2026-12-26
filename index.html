@@ -87,6 +87,14 @@ button{padding:13px 17px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #music{font-size:13px;padding:10px 14px;letter-spacing:0}
 @media(max-width:540px){header{flex-wrap:wrap;gap:10px}header small{width:100%;order:3}}
+
+#show{background:transparent;color:#ffcec4;border:1px solid #ffcec477;padding:10px 18px;font-size:14px}
+#show.running{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:12;background:#32192f;white-space:nowrap}
+.spotlight{position:fixed;inset:0;z-index:10;background:#130b1fd9;pointer-events:none;display:grid;place-items:center;padding-bottom:54px}
+.print{width:min(88vw,78svh,780px);background:#fff5df;padding:9px;box-shadow:0 20px 60px #0008;color:#64213a}
+.print img{display:block;width:100%;height:min(66vw,57svh);object-fit:contain;background:#201525}
+.print p{font:italic clamp(17px,2.3vw,26px)/1.3 Georgia;margin:12px auto 6px;max-width:95%}
+@media(max-height:480px){.print img{height:43svh}.print p{font-size:15px}}
 </style>
 <canvas></canvas>
 <div class="names" aria-hidden="true"></div>
@@ -94,7 +102,7 @@ button{padding:13px 17px}
 <main>
 <div><header><i>♡ &nbsp; Pyaruu &amp; me</i><button id="music" aria-pressed="false">♫ Play Butterflies</button><small>27 Dec 2026</small></header><progress max="4" value="1"></progress></div>
 <section><small>For your 26th birthday</small><h1>Happy birthday, <em>Pyaruu</em></h1>
-<div class="album"></div></section>
+<div class="album"></div><button id="show">▶ Play our memories</button></section>
 <article hidden id="letter">
 <small>27 December 2026 · 26 candles</small>
 <h1 tabindex="-1">Happy birthday,<br>Pyaruu!</h1>
@@ -186,6 +194,7 @@ const observer = new IntersectionObserver(entries=>{
   album.append(card)
   observer.observe(card)
   card.onclick = ()=>{
+    stopShow()
     viewer.querySelector('img').src = image.src
     viewer.querySelector('img').alt = image.alt
     viewer.querySelector('p').textContent = memories[index]
@@ -206,10 +215,73 @@ function celebrate(){
   }
 }
 const labels = ['Read my letter ♥','Make a wish →','Blow out the candles','Start again']
+const show = document.querySelector('#show')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let playback
+function stopShow(){
+  if(!playback) return
+  playback.abort()
+  playback = null
+  show.classList.remove('running')
+  show.textContent = '▶ Replay our memories'
+}
+async function playShow(){
+  playback = new AbortController()
+  const {signal} = playback
+  show.classList.add('running')
+  show.textContent = '■ Stop slideshow'
+  const layer = document.createElement('div')
+  layer.className = 'spotlight'
+  const print = document.createElement('div')
+  print.className = 'print'
+  const picture = new Image()
+  const line = document.createElement('p')
+  print.append(picture,line)
+  layer.append(print)
+  signal.onabort = ()=> layer.remove()
+  for(const card of album.children){
+    const image = card.querySelector('img')
+    picture.src = image.src
+    picture.alt = image.alt
+    line.textContent = card.querySelector('.memory').textContent
+    await picture.decode().catch(()=>{})
+    if(signal.aborted) return
+    if(!picture.naturalWidth) continue
+    document.body.append(layer)
+    for(const animation of layer.getAnimations({subtree:true})) animation.cancel()
+    const start = image.getBoundingClientRect()
+    const end = picture.getBoundingClientRect()
+    const dx = start.left + start.width/2 - end.left - end.width/2
+    const dy = start.top + start.height/2 - end.top - end.height/2
+    const scale = Math.min(start.width/end.width,start.height/end.height,.8)
+    const origin = reduced.matches ? 'none' : 'translate('+dx+'px,'+dy+'px) scale('+scale+')'
+    const duration = line.textContent.length > 85 ? 8500 : 6200
+    const timing = {duration,easing:'linear',fill:'both'}
+    const fade = layer.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{opacity:0}],timing)
+    print.animate([
+      {transform:origin,easing:'ease-out'},
+      {transform:'none',offset:.15},
+      {transform:reduced.matches?'none':'scale(1.025)',offset:.85,easing:'ease-in-out'},
+      {transform:origin}
+    ],timing)
+    line.animate([{opacity:0},{opacity:0,offset:.15},{opacity:1,offset:.23},{opacity:1,offset:.8},{opacity:0,offset:.86},{opacity:0}],timing)
+    await fade.finished.catch(()=>{})
+    if(signal.aborted) return
+    layer.remove()
+    await new Promise(resolve=>setTimeout(resolve,550))
+    if(signal.aborted) return
+  }
+  stopShow()
+}
+show.onclick = ()=> playback ? stopShow() : playShow()
+document.addEventListener('keydown',event=>{
+  if(event.key === 'Escape') stopShow()
+})
 const next = document.querySelector('#next')
 const back = document.querySelector('#back')
 let step = 0
 function render(){
+  stopShow()
   const scene = Math.min(step,2)
   scenes.forEach((element,index)=>element.hidden = index !== scene)
   if(step === 3) celebrate()
@@ -232,5 +304,8 @@ back.onclick = () => {
   render()
 }
 render()
+setTimeout(()=>{
+  if(!reduced.matches && !document.hidden && step === 0 && !viewer.open && !playback && window.scrollY === 0 && show.textContent.startsWith('▶ Play')) playShow()
+},2500)
 </script>
 </html>
