@@ -5,30 +5,41 @@
 <title>For Jyoti ♡</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at center,#fffaf0,#f8dfdc);color:#712337;text-align:center;font-family:Georgia,serif}
-main{min-height:100svh;display:grid;place-content:center;justify-items:center;padding:32px 20px}
-small,button,footer{font: bold 12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
-h1{font-size:clamp(54px,10vw,102px);font-weight:normal;font-style:italic;margin:20px 0 0;line-height:1}
-p{font-size:19px;line-height:1.55}
-button{cursor:pointer;color:inherit;background:none;border:none;padding:12px}
-.envelope{display:grid;place-items:center;width:min(75vw,360px);aspect-ratio:1.65;background:#ed989b;position:relative;margin:30px auto;border-radius:6px;box-shadow:0 20px 34px #83233730;transform:rotate(-5deg);transition:.4s}
-.envelope:hover{transform:rotate(0) translateY(-6px)}
-.envelope:before,.envelope:after{content:"";position:absolute;inset:0;background:#ffb9b4;clip-path:polygon(0 100%,50% 33%,100% 100%)}
-.envelope:after{background:#ffd0c6;clip-path:polygon(0 0,100% 0,50% 60%)}
-b{z-index:1;background:#a21f41;color:#ffddca;border:4px double #d96e76;border-radius:50%;font-size:30px;padding:10px 13px;box-shadow:0 4px 7px #78203355}
-article{max-width:580px;background:#fffaf1;padding:32px clamp(18px,5vw,48px);box-shadow:0 12px 50px #71233720;border:1px solid #efc6ba;animation:appear .65s}
-article h1{font-size:clamp(40px,7vw,68px)}
+body{margin:0;background:radial-gradient(ellipse at 70% 40%,#50263e,transparent 64%),#150f20;color:#fff3df;text-align:center;font:18px Georgia,serif}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:980px;margin:auto;padding:24px 20px;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+header,nav,progress{display:flex;align-items:center;justify-content:space-between}
+small,footer{font:600 11px system-ui;letter-spacing:2px;text-transform:uppercase;color:#f8c9ac}
+progress{width:100%;height:3px;margin-top:17px;accent-color:#ffa4ad}
+button{cursor:pointer;background:#ffc2bd;color:#49152a;border:0;border-radius:40px;padding:15px 25px;font:bold 15px system-ui}
+button:hover{filter:brightness(1.1)}
+button:disabled{visibility:hidden}
+#back{background:transparent;color:inherit;padding-left:0}
+h1{font-size:clamp(52px,8vw,94px);font-weight:400;line-height:1;margin:18px 0;font-style:italic}
+em{color:#ffa5b5}
+p{line-height:1.55}
+section,article{animation:show .6s}
+.hero{display:flex;align-items:center;justify-content:space-evenly;gap:35px;flex-wrap:wrap}
+figure{margin:0 auto;background:#fff6e8;color:#702039;padding:12px 12px 20px;width:min(80vw,440px);box-shadow:0 20px 50px #0005;transform:rotate(-3deg)}
+.hero figure{width:min(70vw,320px);margin:0;transform:rotate(5deg)}
+img{display:block;width:100%;height:min(46svh,430px);object-fit:contain;background:#251827}
+.hero img{height:auto}
+figcaption{margin-top:14px;font-style:italic}
+article{margin:auto;background:#fff6e8;color:#64213a;max-width:590px;padding:30px;box-shadow:0 16px 50px #0004}
+article h1{font-size:44px}
 article p{text-align:left}
-footer{line-height:2;margin-top:26px}
-@keyframes appear{from{opacity:0;transform:translateY(24px)}}
+article small,footer{color:#923852}
+#cake{font-size:96px;margin:24px}
+@keyframes show{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:720px){.hero{flex-direction:column}.hero img{max-height:34svh;object-fit:cover}.hero figure{width:min(58vw,240px)}h1{font-size:48px}p{margin:10px 0}button{padding:13px 17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none}}
 </style>
+<canvas></canvas>
 <main>
-<section id="cover">
-<small>27 December 2026</small>
-<h1>For Jyoti</h1>
-<p>A little birthday letter for my love</p>
-<button id="openLetter"><span class="envelope"><b>♥</b></span>Tap to open</button>
-</section>
+<div><header><i>♡ &nbsp; Jyoti &amp; me</i><small>27 Dec 2026</small></header><progress max="8" value="1"></progress></div>
+<section><div class="hero"><div><small>For your 26th birthday</small><h1>Happy birthday,<br><em>Jyoti</em></h1><p>234 days since we met. Five little memories.<br>And a wish for you.</p></div>
+<figure><img src="photos/3.jpg" alt="The two of us"><figcaption>My favourite person ♥</figcaption></figure></div></section>
+<section hidden><figure><img id="photo" alt=""><figcaption></figcaption></figure></section>
 <article hidden id="letter">
 <small>27 December 2026 · 26 candles</small>
 <h1 tabindex="-1">Happy birthday,<br>Jyoti!</h1>
@@ -38,23 +49,59 @@ footer{line-height:2;margin-top:26px}
 <p>When you blow out your candles, I hope you make a wish just for yourself. I want to be there cheering you on as you make it come true.</p>
 <p>I love you, Jyoti. Happy 26th. ♥</p>
 <footer>We met on 7 May 2026</footer>
-<button id="closeLetter">Fold letter</button>
 </article>
+<section hidden><small>27 December · Your wish</small><div id="cake">🎂</div><h1>Make a wish, Jyoti</h1><p>Close your eyes for a second. This one’s just for you.</p></section>
+<nav><button id="back">← Back</button><small id="count"></small><button id="next"></button></nav>
 </main>
 <script>
-const cover = document.querySelector('#cover')
-const letter = document.querySelector('#letter')
-const openerButton = document.querySelector('#openLetter')
-openerButton.onclick = () => {
-  cover.hidden = true
-  letter.hidden = false
-  letter.querySelector('h1').focus()
-  window.scrollTo(0, 0)
+const sky = document.querySelector('canvas')
+function stars(){
+  sky.width = innerWidth
+  sky.height = innerHeight
+  const ctx = sky.getContext('2d')
+  ctx.fillStyle = '#ffdfbd'
+  for(let i=0;i<220;i++){
+    ctx.globalAlpha = Math.random()*.7
+    ctx.beginPath()
+    ctx.arc(Math.random()*innerWidth,Math.random()*innerHeight,Math.random()*1.6,0,7)
+    ctx.fill()
+  }
 }
-document.querySelector('#closeLetter').onclick = () => {
-  letter.hidden = true
-  cover.hidden = false
-  openerButton.focus()
+stars()
+window.onresize = stars
+const scenes = document.querySelectorAll('section,article')
+const captions = ['You, me, and a table for two.', 'My favourite place to put my hand.', 'Cheek to cheek, exactly where I want to be.', 'A selfie I keep coming back to.', 'More days like this with you, please.']
+const labels = ['Open our album →','Next photo →','Next photo →','Next photo →','Next photo →','Read my letter ♥','Make a wish →','Blow out the candles','Start again']
+const next = document.querySelector('#next')
+const back = document.querySelector('#back')
+let step = 0
+function render(){
+  const scene = step === 0 ? 0 : step <= 5 ? 1 : step === 6 ? 2 : 3
+  scenes.forEach((element,index)=>element.hidden = index !== scene)
+  if(scene === 1){
+    const photo = document.querySelector('#photo')
+    photo.src = 'photos/'+(step-1)+'.jpg'
+    photo.alt = captions[step-1]
+    photo.nextElementSibling.textContent = photo.alt
+  }
+  const wish = scenes[3]
+  wish.querySelector('div').textContent = step === 8 ? '💖' : '🎂'
+  wish.querySelector('h1').textContent = step === 8 ? 'I love you, Jyoti!' : 'Make a wish, Jyoti'
+  wish.querySelector('p').textContent = step === 8 ? 'Meri jaan, may 26 bring you every little thing you wished for. ♥' : 'Close your eyes for a second. This one’s just for you.'
+  document.querySelector('progress').value = Math.min(step+1,8)
+  document.querySelector('#count').textContent = scene === 1 ? step+' / 5' : ''
+  back.disabled = step === 0
+  next.textContent = labels[step]
+  window.scrollTo(0,0)
 }
+next.onclick = () => {
+  step = (step+1)%labels.length
+  render()
+}
+back.onclick = () => {
+  step--
+  render()
+}
+render()
 </script>
 </html>
