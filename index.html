@@ -19,27 +19,58 @@ h1{font-size:clamp(52px,8vw,94px);font-weight:400;line-height:1;margin:18px 0;fo
 em{color:#ffa5b5}
 p{line-height:1.55}
 section,article{animation:show .6s}
-.hero{display:flex;align-items:center;justify-content:space-evenly;gap:35px;flex-wrap:wrap}
-figure{margin:0 auto;background:#fff6e8;color:#702039;padding:12px 12px 20px;width:min(80vw,440px);box-shadow:0 20px 50px #0005;transform:rotate(-3deg)}
-.hero figure{width:min(70vw,320px);margin:0;transform:rotate(5deg)}
-img{display:block;width:100%;height:min(46svh,430px);object-fit:contain;background:#251827}
-.hero img{height:auto}
-figcaption{margin-top:14px;font-style:italic}
 article{margin:auto;background:#fff6e8;color:#64213a;max-width:590px;padding:30px;box-shadow:0 16px 50px #0004}
 article h1{font-size:44px}
 article p{text-align:left}
 article small,footer{color:#923852}
 #cake{font-size:96px;margin:24px}
 @keyframes show{from{opacity:0;transform:translateY(14px)}}
-@media(max-width:720px){.hero{flex-direction:column}.hero img{max-height:34svh;object-fit:cover}.hero figure{width:min(58vw,240px)}h1{font-size:48px}p{margin:10px 0}button{padding:13px 17px}}
-@media(prefers-reduced-motion:reduce){*{animation:none}}
+
+.names{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.names i{position:absolute;color:#ffc3d0aa;font-size:clamp(16px,2vw,30px);white-space:nowrap;animation:float 6s infinite alternate ease-in-out}
+.names i:nth-child(odd){left:2%;rotate:-10deg}
+.names i:nth-child(even){right:2%;rotate:9deg}
+@keyframes float{to{transform:translateY(14px) rotate(5deg)}}
+canvas{animation:twinkle 4s infinite alternate}
+@keyframes twinkle{to{opacity:.45}}
+main{max-width:1080px;gap:18px}
+h1{font-size:clamp(42px,6vw,84px);text-shadow:0 2px 14px #150f20}
+.album{display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:14px;margin:32px auto;width:92%}
+.snap{min-width:0;border-radius:2px;padding:7px;background:#fff5df;box-shadow:0 10px 24px #10061880;transform:rotate(var(--tilt));transition:transform .4s,box-shadow .4s;animation:arrive .7s backwards;cursor:zoom-in}
+.snap:first-child{grid-area:1/2/3/3;--tilt:-2deg}
+.snap:nth-child(2){--tilt:-7deg}
+.snap:nth-child(3){--tilt:6deg}
+.snap:nth-child(4){--tilt:5deg}
+.snap:nth-child(5){--tilt:-5deg}
+.snap img{display:block;width:100%;height:clamp(130px,21svh,218px);object-fit:cover}
+.snap:first-child img{height:100%;position:absolute;inset:0;padding:7px}
+.snap:is(:hover,:focus-visible,.lit){transform:scale(1.09) translateY(-5px);box-shadow:0 0 36px #ffa4adc9;z-index:2}
+@keyframes arrive{from{opacity:0;translate:0 35px}}
+dialog{padding:8px;border:0;background:#fff5df;transform:rotate(-1deg)}
+dialog::backdrop{background:#100819ed}
+dialog img{display:block;max-width:85vw;max-height:78svh}
+dialog button{position:absolute;right:12px;top:12px;padding:9px 14px}
+#cake{animation:float 2s ease-in-out alternate infinite}
+.heart{position:fixed;bottom:-40px;color:#ffadba;pointer-events:none;animation:fly 3s forwards}
+@keyframes fly{to{transform:translateY(-115vh) rotate(60deg);opacity:0}}
+@media(max-width:760px){
+.album{grid-template-columns:1fr 1fr;width:94%;gap:12px}
+.snap:first-child{grid-area:1/1/2/3}
+.snap:first-child img{position:static;height:54vw;padding:0}
+.snap img{height:38vw}
+.names{position:absolute;height:1150px;opacity:.65}
+main{padding:20px 14px}
+button{padding:13px 17px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <canvas></canvas>
+<div class="names" aria-hidden="true"></div>
+<dialog><img alt="Our memory"><button aria-label="Close photo">✕</button></dialog>
 <main>
-<div><header><i>♡ &nbsp; Jyoti &amp; me</i><small>27 Dec 2026</small></header><progress max="8" value="1"></progress></div>
-<section><div class="hero"><div><small>For your 26th birthday</small><h1>Happy birthday,<br><em>Jyoti</em></h1><p>234 days since we met. Five little memories.<br>And a wish for you.</p></div>
-<figure><img src="photos/3.jpg" alt="The two of us"><figcaption>My favourite person ♥</figcaption></figure></div></section>
-<section hidden><figure><img id="photo" alt=""><figcaption></figcaption></figure></section>
+<div><header><i>♡ &nbsp; Jyoti &amp; me</i><small>27 Dec 2026</small></header><progress max="4" value="1"></progress></div>
+<section><small>For your 26th birthday</small><h1>Happy birthday, <em>Jyoti</em></h1>
+<div class="album"></div></section>
 <article hidden id="letter">
 <small>27 December 2026 · 26 candles</small>
 <h1 tabindex="-1">Happy birthday,<br>Jyoti!</h1>
@@ -70,26 +101,67 @@ function stars(){
 stars()
 window.onresize = stars
 const scenes = document.querySelectorAll('section,article')
-const captions = ['You, me, and a table for two.', 'My favourite place to put my hand.', 'Cheek to cheek, exactly where I want to be.', 'A selfie I keep coming back to.', 'More days like this with you, please.']
-const labels = ['Open our album →','Next photo →','Next photo →','Next photo →','Next photo →','Read my letter ♥','Make a wish →','Blow out the candles','Start again']
+
+const names = ['my pyaruu si','my jaan si','my sab kuch','meri jaaan','meri rusu','meri rusui pyaruu','jaan su babee','jaan sab kuch','brutu','beautiful babee']
+names.forEach((name,index)=>{
+  const word = document.createElement('i')
+  word.textContent = name
+  word.style.top = (10 + Math.floor(index/2)*19 + index%2*4)+'%'
+  word.style.animationDelay = -index*.7+'s'
+  document.querySelector('.names').append(word)
+})
+const viewer = document.querySelector('dialog')
+viewer.onclick = () => viewer.close()
+const album = document.querySelector('.album')
+const descriptions = ['Us on the sofa','Together at the table','Holding hands','Cheek to cheek','Our selfie']
+const observer = new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    entry.target.classList.toggle('lit',entry.isIntersecting && matchMedia('(hover:none)').matches)
+  }
+},{rootMargin:'-38% 0px -38% 0px'})
+;[4,0,1,2,3].forEach((id,index)=>{
+  const card = document.createElement('button')
+  card.className = 'snap'
+  card.style.animationDelay = index*.12+'s'
+  const image = new Image()
+  image.src = 'photos/'+id+'.jpg'
+  image.alt = descriptions[index]
+  card.append(image)
+  album.append(card)
+  observer.observe(card)
+  card.onclick = ()=>{
+    viewer.querySelector('img').src = image.src
+    viewer.querySelector('img').alt = image.alt
+    viewer.showModal()
+  }
+})
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  for(let i=0;i<42;i++){
+    const heart = document.createElement('span')
+    heart.className = 'heart'
+    heart.textContent = i%2 ? '♥' : '✦'
+    heart.style.left = Math.random()*96+'%'
+    heart.style.animationDelay = Math.random()+'s'
+    heart.style.fontSize = 12+Math.random()*30+'px'
+    heart.onanimationend = ()=>heart.remove()
+    document.body.append(heart)
+  }
+}
+const labels = ['Read my letter ♥','Make a wish →','Blow out the candles','Start again']
 const next = document.querySelector('#next')
 const back = document.querySelector('#back')
 let step = 0
 function render(){
-  const scene = step === 0 ? 0 : step <= 5 ? 1 : step === 6 ? 2 : 3
+  const scene = Math.min(step,2)
   scenes.forEach((element,index)=>element.hidden = index !== scene)
-  if(scene === 1){
-    const photo = document.querySelector('#photo')
-    photo.src = 'photos/'+(step-1)+'.jpg'
-    photo.alt = captions[step-1]
-    photo.nextElementSibling.textContent = photo.alt
-  }
-  const wish = scenes[3]
-  wish.querySelector('div').textContent = step === 8 ? '💖' : '🎂'
-  wish.querySelector('h1').textContent = step === 8 ? 'I love you, Jyoti!' : 'Make a wish, Jyoti'
-  wish.querySelector('p').textContent = step === 8 ? 'Meri jaan, may 26 bring you every little thing you wished for. ♥' : 'Close your eyes for a second. This one’s just for you.'
-  document.querySelector('progress').value = Math.min(step+1,8)
-  document.querySelector('#count').textContent = scene === 1 ? step+' / 5' : ''
+  if(step === 3) celebrate()
+  const wish = scenes[2]
+  wish.querySelector('div').textContent = step === 3 ? '💖' : '🎂'
+  wish.querySelector('h1').textContent = step === 3 ? 'I love you, Jyoti!' : 'Make a wish, Jyoti'
+  wish.querySelector('p').textContent = step === 3 ? 'Meri jaan, may 26 bring you every little thing you wished for. ♥' : 'Close your eyes for a second. This one’s just for you.'
+  document.querySelector('progress').value = step+1
+  document.querySelector('#count').textContent = step === 0 ? '7 May 2026' : ''
   back.disabled = step === 0
   next.textContent = labels[step]
   window.scrollTo(0,0)
