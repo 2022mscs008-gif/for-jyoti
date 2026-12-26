@@ -71,10 +71,10 @@ h1{font-size:clamp(42px,6vw,84px);text-shadow:0 2px 14px #150f20}
 .snap:first-child img{height:100%;position:absolute;inset:0;padding:7px}
 .snap:is(:hover,:focus-visible,.lit){transform:scale(1.09) translateY(-5px);box-shadow:0 0 36px #ffa4adc9;z-index:2}
 @keyframes sway{
-  from{translate:0 0;rotate:0deg}
-  to{translate:var(--side) -9px;rotate:var(--turn)}
+  from{left:0;top:0}
+  to{left:var(--side);top:-9px}
 }
-.snap:is(:hover,:focus-visible),body:has(dialog[open],#show.running) .snap{animation-play-state:running,paused}
+.snap:is(:hover,:focus-visible),.album.still .snap{animation-play-state:running,paused}
 @keyframes arrive{from{opacity:0;translate:0 35px}}
 dialog{padding:8px;border:0;background:#fff5df;transform:rotate(-1deg)}
 dialog::backdrop{background:#100819ed}
@@ -197,6 +197,7 @@ names.forEach((name,index)=>{
 const viewer = document.querySelector('dialog')
 viewer.onclick = () => viewer.close()
 const album = document.querySelector('.album')
+viewer.onclose = () => album.classList.remove("still")
 const descriptions = ['Us on the sofa','Together at the table','Holding hands','Cheek to cheek','Our selfie']
 const memories = [
   'Our first Neapolitan pizza together.',
@@ -215,7 +216,6 @@ const observer = new IntersectionObserver(entries=>{
   card.className = 'snap'
   card.style.setProperty('--pace', (4.5 + index*.65)+'s')
   card.style.setProperty('--side', index%2 ? '-4px' : '4px')
-  card.style.setProperty('--turn', index%2 ? '-1.5deg' : '1.5deg')
   card.style.animationDelay = index*.12+'s, '+(-index*2.4)+'s'
   const image = new Image()
   image.src = 'photos/'+id+'.jpg'
@@ -232,6 +232,7 @@ const observer = new IntersectionObserver(entries=>{
     viewer.querySelector('img').alt = image.alt
     viewer.querySelector('p').textContent = memories[index]
     viewer.showModal()
+    album.classList.add("still")
   }
 })
 function celebrate(){
@@ -256,12 +257,14 @@ function stopShow(){
   playback.abort()
   playback = null
   show.classList.remove('running')
+  album.classList.remove("still")
   show.textContent = '▶ Replay our memories'
 }
 async function playShow(){
   playback = new AbortController()
   const {signal} = playback
   show.classList.add('running')
+  album.classList.add("still")
   show.textContent = '■ Stop slideshow'
   const layer = document.createElement('div')
   layer.className = 'spotlight'
