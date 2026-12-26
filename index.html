@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For Jyoti ♡</title>
+<title>For Pyaruu ♡</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 70% 40%,#50263e,transparent 64%),#150f20;color:#fff3df;text-align:center;font:18px Georgia,serif}
@@ -85,28 +85,50 @@ main{padding:20px 14px}
 button{padding:13px 17px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#music{font-size:13px;padding:10px 14px;letter-spacing:0}
+@media(max-width:540px){header{flex-wrap:wrap;gap:10px}header small{width:100%;order:3}}
 </style>
 <canvas></canvas>
 <div class="names" aria-hidden="true"></div>
 <dialog><img alt="Our memory"><p></p><button aria-label="Close photo">✕</button></dialog>
 <main>
-<div><header><i>♡ &nbsp; Jyoti &amp; me</i><small>27 Dec 2026</small></header><progress max="4" value="1"></progress></div>
-<section><small>For your 26th birthday</small><h1>Happy birthday, <em>Jyoti</em></h1>
+<div><header><i>♡ &nbsp; Pyaruu &amp; me</i><button id="music" aria-pressed="false">♫ Play Butterflies</button><small>27 Dec 2026</small></header><progress max="4" value="1"></progress></div>
+<section><small>For your 26th birthday</small><h1>Happy birthday, <em>Pyaruu</em></h1>
 <div class="album"></div></section>
 <article hidden id="letter">
 <small>27 December 2026 · 26 candles</small>
-<h1 tabindex="-1">Happy birthday,<br>Jyoti!</h1>
+<h1 tabindex="-1">Happy birthday,<br>Pyaruu!</h1>
 <p>My love,</p>
 <p>We met on 7 May 2026. And now, 234 days later, I get to wish you a happy birthday as your partner for the very first time.</p>
 <p>I keep thinking about the little things I want to share with you at 26. Long walks with no destination, sleepy conversations, and that first look we give each other when something funny happens and we’re both trying to keep a straight face.</p>
 <p>When you blow out your candles, I hope you make a wish just for yourself. I want to be there cheering you on as you make it come true.</p>
-<p>I love you, Jyoti. Happy 26th. ♥</p>
+<p>I love you, Pyaruu. Happy 26th. ♥</p>
 <footer>We met on 7 May 2026</footer>
 </article>
-<section hidden><small>27 December · Your wish</small><div id="cake">🎂</div><h1>Make a wish, Jyoti</h1><p>Close your eyes for a second. This one’s just for you.</p></section>
+<section hidden><small>27 December · Your wish</small><div id="cake">🎂</div><h1>Make a wish, Pyaruu</h1><p>Close your eyes for a second. This one’s just for you.</p></section>
 <nav><button id="back">← Back</button><small id="count"></small><button id="next"></button></nav>
 </main>
+<audio id="song" src="butterflies.mp3" preload="metadata" loop></audio>
 <script>
+const song = document.querySelector('#song')
+const music = document.querySelector('#music')
+function updateMusic(){
+  music.textContent = song.paused ? '♫ Play Butterflies' : 'Ⅱ Pause Butterflies'
+  music.setAttribute('aria-pressed', String(!song.paused))
+}
+song.onplay = song.onpause = updateMusic
+music.onclick = async () => {
+  if(!song.paused){
+    song.pause()
+    return
+  }
+  try{
+    await song.play()
+  }catch{
+    music.textContent = '♫ Retry Butterflies'
+  }
+}
+
 const sky = document.querySelector('canvas')
 function stars(){
   sky.width = innerWidth
@@ -193,7 +215,7 @@ function render(){
   if(step === 3) celebrate()
   const wish = scenes[2]
   wish.querySelector('div').textContent = step === 3 ? '💖' : '🎂'
-  wish.querySelector('h1').textContent = step === 3 ? 'I love you, Jyoti!' : 'Make a wish, Jyoti'
+  wish.querySelector('h1').textContent = step === 3 ? 'I love you, Pyaruu!' : 'Make a wish, Pyaruu'
   wish.querySelector('p').textContent = step === 3 ? 'Meri jaan, may 26 bring you every little thing you wished for. ♥' : 'Close your eyes for a second. This one’s just for you.'
   document.querySelector('progress').value = step+1
   document.querySelector('#count').textContent = step === 0 ? '7 May 2026' : ''
