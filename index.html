@@ -88,8 +88,8 @@ main{padding:20px 14px}
 button{padding:13px 17px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#music{font-size:13px;padding:10px 14px;letter-spacing:0}
-@media(max-width:540px){header{flex-wrap:wrap;gap:10px}header small{width:100%;order:3}}
+#music{font-size:17px;min-height:50px;padding:14px 24px;letter-spacing:0;box-shadow:0 0 24px #ff99aa55}
+@media(max-width:540px){header{flex-wrap:wrap;gap:10px}#music{width:100%;order:3}}
 
 #show{background:transparent;color:#ffcec4;border:1px solid #ffcec477;padding:10px 18px;font-size:14px}
 #show.running{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:12;background:#32192f;white-space:nowrap}
@@ -139,18 +139,29 @@ function updateMusic(){
   music.setAttribute('aria-pressed', String(!song.paused))
 }
 song.onplay = song.onpause = updateMusic
-music.onclick = async () => {
-  if(!song.paused){
-    song.pause()
-    return
-  }
+const firstGesture = new AbortController()
+async function startSong(){
   try{
     await song.play()
-  }catch{
-    music.textContent = '♫ Retry Butterflies'
+    firstGesture.abort()
+  }catch(error){
+    if(error.name !== 'AbortError') music.textContent = '♫ Retry Butterflies'
   }
 }
-
+function unlockMusic(event){
+  if(music.contains(event.target) || event.repeat) return
+  if(event.type === 'pointerdown' && event.pointerType !== 'mouse') return
+  if(event.type === 'keydown' && (event.ctrlKey || event.altKey || event.metaKey)) return
+  if(song.paused) startSong()
+}
+for(const type of ['pointerdown','touchend','click','keydown']){
+  document.addEventListener(type,unlockMusic,{signal:firstGesture.signal,passive:true})
+}
+music.onclick = () => {
+  firstGesture.abort()
+  if(song.paused) startSong()
+  else song.pause()
+}
 const sky = document.querySelector('canvas')
 function stars(){
   sky.width = innerWidth
@@ -318,8 +329,5 @@ back.onclick = () => {
   render()
 }
 render()
-setTimeout(()=>{
-  if(!reduced.matches && !document.hidden && step === 0 && !viewer.open && !playback && window.scrollY === 0 && show.textContent.startsWith('▶ Play')) playShow()
-},2500)
 </script>
 </html>
